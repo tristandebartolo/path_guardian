@@ -1,0 +1,5 @@
+path_guardian.ban_ip:
+  route_name: path_guardian.ban_ip
+  title: 'Ban an IP'
+  appears_on:
+    - path_guardian.banned_list

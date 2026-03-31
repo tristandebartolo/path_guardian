@@ -1,0 +1,19 @@
+{
+  "name": "drupal/path_guardian",
+  "description": "Automatically bans IPs that scan for foreign CMS paths (WordPress, Magento, Joomla, PrestaShop, ASP.NET).",
+  "type": "drupal-module",
+  "license": "GPL-2.0-or-later",
+  "homepage": "https://www.drupal.org/project/path_guardian",
+  "require": {
+    "drupal/core": "^10.3 || ^11"
+  },
+  "suggest": {
+    "drupal/ban": "Required when using the 'core_ban' provider (deprecated in Drupal 11)."
+  },
+  "extra": {
+    "drupal": {
+      "version": "1.0.0",
+      "datestamp": "1740837600"
+    }
+  }
+}

@@ -1,0 +1,126 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for Path Guardian.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_schema().
+ */
+function path_guardian_schema(): array {
+  $schema['path_guardian_ban'] = [
+    'description' => 'Stores IP addresses banned by Path Guardian.',
+    'fields' => [
+      'iid' => [
+        'type' => 'serial',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => 'Primary key: unique ban ID.',
+      ],
+      'ip' => [
+        'type' => 'varchar_ascii',
+        'length' => 43,
+        'not null' => TRUE,
+        'description' => 'The banned IP address or CIDR range (IPv4/IPv6).',
+      ],
+      'reason' => [
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => FALSE,
+        'default' => NULL,
+        'description' => 'Reason for ban (last matched pattern).',
+      ],
+      'created' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Unix timestamp when the IP was banned.',
+      ],
+      'expires' => [
+        'type' => 'int',
+        'not null' => FALSE,
+        'default' => NULL,
+        'description' => 'Unix timestamp when ban expires, NULL = permanent.',
+      ],
+    ],
+    'primary key' => ['iid'],
+    'unique keys' => [
+      'ip_unique' => ['ip'],
+    ],
+    'indexes' => [
+      'ip' => ['ip'],
+      'expires' => ['expires'],
+    ],
+  ];
+
+  $schema['path_guardian_log'] = [
+    'description' => 'Activity log for Path Guardian events.',
+    'fields' => [
+      'lid' => [
+        'type' => 'serial',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => 'Primary key: unique log ID.',
+      ],
+      'ip' => [
+        'type' => 'varchar_ascii',
+        'length' => 40,
+        'not null' => TRUE,
+        'description' => 'The IP address.',
+      ],
+      'path' => [
+        'type' => 'varchar',
+        'length' => 2048,
+        'not null' => TRUE,
+        'description' => 'The requested path that triggered the event.',
+      ],
+      'pattern' => [
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => FALSE,
+        'description' => 'The pattern that was matched.',
+      ],
+      'event_type' => [
+        'type' => 'varchar_ascii',
+        'length' => 32,
+        'not null' => TRUE,
+        'default' => 'suspicious',
+        'description' => 'Event type: suspicious, ban, unban, manual_ban.',
+      ],
+      'user_agent' => [
+        'type' => 'varchar',
+        'length' => 512,
+        'not null' => FALSE,
+        'description' => 'User-Agent header of the request.',
+      ],
+      'created' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Unix timestamp of the event.',
+      ],
+    ],
+    'primary key' => ['lid'],
+    'indexes' => [
+      'ip' => ['ip'],
+      'event_type' => ['event_type'],
+      'created' => ['created'],
+      'ip_created' => ['ip', 'created'],
+    ],
+  ];
+
+  return $schema;
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function path_guardian_uninstall(): void {
+  \Drupal::state()->deleteMultiple([
+    'path_guardian.total_banned',
+    'path_guardian.total_blocked',
+  ]);
+}

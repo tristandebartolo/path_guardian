@@ -1,0 +1,34 @@
+path_guardian.settings:
+  type: config_object
+  label: 'Path Guardian settings'
+  mapping:
+    enabled:
+      type: boolean
+      label: 'Module enabled'
+    ban_provider:
+      type: string
+      label: 'Ban provider (internal or core_ban)'
+    threshold:
+      type: integer
+      label: 'Threshold before ban'
+    window:
+      type: integer
+      label: 'Time window in seconds'
+    patterns:
+      type: string
+      label: 'URL patterns to detect (one per line)'
+    ip_whitelist:
+      type: string
+      label: 'Whitelisted IPs (one per line, supports CIDR)'
+    ban_duration:
+      type: integer
+      label: 'Default ban duration in seconds (0 = permanent)'
+    geoip_database_path:
+      type: string
+      label: 'Path to MaxMind GeoLite2 database file'
+    ban_message:
+      type: label
+      label: 'Message shown to banned IPs'
+    block_message:
+      type: label
+      label: 'Message shown on pattern match before ban'

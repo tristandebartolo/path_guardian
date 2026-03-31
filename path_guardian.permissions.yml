@@ -1,0 +1,13 @@
+administer path_guardian:
+  title: 'Administer Path Guardian'
+  description: 'Configure URL patterns, ban thresholds, and IP whitelist.'
+  restrict access: true
+
+manage path_guardian bans:
+  title: 'Manage Path Guardian bans'
+  description: 'View, ban, and unban IP addresses.'
+  restrict access: true
+
+view path_guardian reports:
+  title: 'View Path Guardian reports'
+  description: 'View activity logs and statistics.'

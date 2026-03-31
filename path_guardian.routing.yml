@@ -1,0 +1,40 @@
+path_guardian.settings:
+  path: '/admin/config/system/path-guardian'
+  defaults:
+    _form: '\Drupal\path_guardian\Form\PathGuardianSettingsForm'
+    _title: 'Path Guardian'
+  requirements:
+    _permission: 'administer path_guardian'
+
+path_guardian.banned_list:
+  path: '/admin/config/system/path-guardian/banned'
+  defaults:
+    _form: '\Drupal\path_guardian\Form\BannedIpListForm'
+    _title: 'Banned IPs'
+  requirements:
+    _permission: 'manage path_guardian bans'
+
+path_guardian.ban_ip:
+  path: '/admin/config/system/path-guardian/banned/add'
+  defaults:
+    _form: '\Drupal\path_guardian\Form\BanIpForm'
+    _title: 'Ban an IP'
+  requirements:
+    _permission: 'manage path_guardian bans'
+
+path_guardian.unban_ip:
+  path: '/admin/config/system/path-guardian/banned/{ip}/unban'
+  defaults:
+    _form: '\Drupal\path_guardian\Form\BanIpConfirmUnbanForm'
+    _title: 'Confirm unban'
+  requirements:
+    _permission: 'manage path_guardian bans'
+    ip: '[0-9a-fA-F.:]+' 
+
+path_guardian.activity_report:
+  path: '/admin/config/system/path-guardian/activity'
+  defaults:
+    _form: '\Drupal\path_guardian\Form\ActivityReportForm'
+    _title: 'Activity'
+  requirements:
+    _permission: 'view path_guardian reports'

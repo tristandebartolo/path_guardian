@@ -1,0 +1,42 @@
+services:
+
+  # Logger channel.
+  logger.channel.path_guardian:
+    parent: logger.channel_base
+    arguments: ['path_guardian']
+
+  # URL pattern matcher service.
+  path_guardian.pattern_matcher:
+    class: Drupal\path_guardian\Service\PatternMatcher
+    arguments: ['@config.factory']
+
+  # Ban provider: internal (default, resolved by ServiceProvider).
+  path_guardian.ban_provider:
+    class: Drupal\path_guardian\BanProvider\InternalBanProvider
+    arguments: ['@database', '@datetime.time']
+
+  # Activity logger service.
+  path_guardian.activity_logger:
+    class: Drupal\path_guardian\Logger\ActivityLogger
+    arguments: ['@database', '@datetime.time', '@pager.manager']
+
+  # GeoIP resolver service (MaxMind GeoLite2).
+  path_guardian.geoip_resolver:
+    class: Drupal\path_guardian\Service\GeoIpResolver
+    arguments: ['@config.factory']
+
+  # HTTP Middleware: intercepts foreign CMS scans (priority 260 > BanMiddleware 250).
+  # Note: the inner kernel is injected automatically by the http_middleware tag.
+  path_guardian.middleware:
+    class: Drupal\path_guardian\Middleware\PathGuardianMiddleware
+    arguments:
+      - '@config.factory'
+      - '@flood'
+      - '@path_guardian.ban_provider'
+      - '@path_guardian.pattern_matcher'
+      - '@logger.channel.path_guardian'
+      - '@path_guardian.activity_logger'
+      - '@state'
+      - '@datetime.time'
+    tags:
+      - { name: http_middleware, priority: 260 }

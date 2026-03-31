@@ -1,0 +1,120 @@
+<?php
+
+/**
+ * @file
+ * Hook implementations for the Path Guardian module.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Url;
+use Drupal\path_guardian\BanProvider\InternalBanProvider;
+
+/**
+ * Implements hook_help().
+ */
+function path_guardian_help(string $route_name, RouteMatchInterface $route_match): string {
+  switch ($route_name) {
+    case 'help.page.path_guardian':
+      $output = '<h2>' . t('About') . '</h2>';
+      $output .= '<p>' . t('Path Guardian automatically detects and bans IP addresses that scan for foreign CMS paths (WordPress, Magento, Joomla, PrestaShop, ASP.NET, etc.). It operates at the HTTP middleware level (before Drupal bootstrap) for maximum performance.') . '</p>';
+      $output .= '<h2>' . t('Features') . '</h2>';
+      $output .= '<ul>';
+      $output .= '<li>' . t('Real-time detection of suspicious URL patterns at the middleware level (priority 260)') . '</li>';
+      $output .= '<li>' . t('Smart path normalization (language prefixes, double slashes, scanner probe paths)') . '</li>';
+      $output .= '<li>' . t('Configurable ban threshold using the Flood API') . '</li>';
+      $output .= '<li>' . t('Ban expiration and CIDR range banning') . '</li>';
+      $output .= '<li>' . t('IP geolocation via MaxMind GeoLite2 (optional)') . '</li>';
+      $output .= '<li>' . t('Pluggable ban provider (custom table or core Ban module)') . '</li>';
+      $output .= '<li>' . t('Filterable activity report with bulk operations') . '</li>';
+      $output .= '<li>' . t('IP whitelist with CIDR notation support') . '</li>';
+      $output .= '<li>' . t('Drush commands for CLI management') . '</li>';
+      $output .= '</ul>';
+      $output .= '<h2>' . t('Configuration') . '</h2>';
+      $output .= '<p>' . t('Configure Path Guardian on the <a href=":settings">settings page</a>.', [
+        ':settings' => Url::fromRoute('path_guardian.settings')->toString(),
+      ]) . '</p>';
+      return $output;
+
+    case 'path_guardian.settings':
+      return '<p>' . t('Configure URL patterns, ban thresholds, IP whitelist, and response messages for Path Guardian.') . '</p>';
+
+    default:
+      return '';
+  }
+}
+
+/**
+ * Implements hook_requirements().
+ */
+function path_guardian_requirements(string $phase): array {
+  $requirements = [];
+
+  if ($phase === 'runtime') {
+    $config = \Drupal::config('path_guardian.settings');
+    $enabled = (bool) $config->get('enabled');
+
+    /** @var \Drupal\path_guardian\BanProvider\BanProviderInterface $banProvider */
+    $banProvider = \Drupal::service('path_guardian.ban_provider');
+    $bannedCount = count($banProvider->findAll());
+
+    $settingsUrl = Url::fromRoute('path_guardian.settings')->toString();
+
+    if ($enabled) {
+      $totalBlocked = \Drupal::state()->get('path_guardian.total_blocked', 0);
+      $requirements['path_guardian'] = [
+        'title' => t('Path Guardian'),
+        'value' => t('Enabled — @banned IP(s) banned, @blocked request(s) blocked', [
+          '@banned' => $bannedCount,
+          '@blocked' => $totalBlocked,
+        ]),
+        'severity' => REQUIREMENT_OK,
+        'description' => t('Path Guardian is actively protecting against CMS scanner bots. <a href=":url">Settings</a>.', [
+          ':url' => $settingsUrl,
+        ]),
+      ];
+    }
+    else {
+      $requirements['path_guardian'] = [
+        'title' => t('Path Guardian'),
+        'value' => t('Disabled'),
+        'severity' => REQUIREMENT_WARNING,
+        'description' => t('Path Guardian is installed but disabled. Enable it in <a href=":url">settings</a>.', [
+          ':url' => $settingsUrl,
+        ]),
+      ];
+    }
+  }
+
+  return $requirements;
+}
+
+/**
+ * Implements hook_cron().
+ */
+function path_guardian_cron(): void {
+  // Clean up old log entries (30 days).
+  /** @var \Drupal\path_guardian\Logger\ActivityLoggerInterface $activityLogger */
+  $activityLogger = \Drupal::service('path_guardian.activity_logger');
+  $deleted = $activityLogger->cleanup(2592000);
+
+  if ($deleted > 0) {
+    \Drupal::logger('path_guardian')->notice(
+      'Cron: cleaned up @count old log entries.',
+      ['@count' => $deleted],
+    );
+  }
+
+  // Clean up expired bans.
+  $banProvider = \Drupal::service('path_guardian.ban_provider');
+  if ($banProvider instanceof InternalBanProvider) {
+    $expired = $banProvider->cleanupExpired();
+    if ($expired > 0) {
+      \Drupal::logger('path_guardian')->notice(
+        'Cron: removed @count expired ban(s).',
+        ['@count' => $expired],
+      );
+    }
+  }
+}

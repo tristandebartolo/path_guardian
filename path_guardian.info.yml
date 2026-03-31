@@ -1,0 +1,6 @@
+name: 'Path Guardian'
+type: module
+description: 'Automatically bans IPs that scan for foreign CMS paths (WordPress, Magento, Joomla, PrestaShop, ASP.NET, etc.).'
+package: 'Security'
+core_version_requirement: ^10.3 || ^11
+lifecycle: stable

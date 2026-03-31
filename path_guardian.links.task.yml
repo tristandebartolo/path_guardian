@@ -1,0 +1,16 @@
+path_guardian.settings_tab:
+  route_name: path_guardian.settings
+  title: 'Settings'
+  base_route: path_guardian.settings
+
+path_guardian.banned_list_tab:
+  route_name: path_guardian.banned_list
+  title: 'Banned IPs'
+  base_route: path_guardian.settings
+  weight: 10
+
+path_guardian.activity_report_tab:
+  route_name: path_guardian.activity_report
+  title: 'Activity'
+  base_route: path_guardian.settings
+  weight: 20

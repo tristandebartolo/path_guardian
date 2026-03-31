@@ -1,0 +1,13 @@
+services:
+  path_guardian.commands:
+    class: Drupal\path_guardian\Commands\PathGuardianCommands
+    arguments:
+      - '@path_guardian.ban_provider'
+      - '@path_guardian.pattern_matcher'
+      - '@config.factory'
+      - '@path_guardian.activity_logger'
+      - '@state'
+      - '@path_guardian.geoip_resolver'
+      - '@datetime.time'
+    tags:
+      - { name: drush.command }
